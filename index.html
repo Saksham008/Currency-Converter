@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Currency Converter — convert between 160+ currencies instantly with live exchange rates." />
+  <title>Currency Converter</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/theme.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+  <link rel="stylesheet" href="styles/animations.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+
+  <!-- Animated aurora background (decorative, hidden from AT) -->
+  <div class="aurora-bg" aria-hidden="true"></div>
+
+  <!-- Screen-reader live region for dynamic announcements -->
+  <div
+    id="sr-live"
+    class="sr-only"
+    aria-live="polite"
+    aria-atomic="true"
+  ></div>
+
+  <!-- ================================================================
+       HEADER
+  ================================================================ -->
+  <header role="banner">
+    <div class="app-container">
+      <div class="app-logo">
+        <span class="app-logo-icon" aria-hidden="true">💱</span>
+        <span class="app-title">Currency Converter</span>
+      </div>
+      <button
+        id="theme-toggle"
+        class="theme-toggle"
+        type="button"
+        aria-label="Switch to light mode"
+        title="Toggle color mode"
+      >☀️</button>
+    </div>
+  </header>
+
+  <!-- ================================================================
+       MAIN
+  ================================================================ -->
+  <main role="main" id="main-content">
+    <div class="app-container">
+
+      <!-- ── Converter Card ── -->
+      <section
+        class="converter-card glass-card animate-panel-intro"
+        aria-labelledby="converter-heading"
+      >
+        <h1 id="converter-heading" class="sr-only">Currency Converter</h1>
+
+        <!-- Amount input -->
+        <div class="input-group">
+          <label for="amount-input" class="input-label">Amount</label>
+          <input
+            type="number"
+            id="amount-input"
+            class="amount-input"
+            placeholder="Enter amount"
+            min="0.0001"
+            step="any"
+            inputmode="decimal"
+            aria-describedby="amount-error"
+            aria-required="true"
+          />
+          <span id="amount-error" class="validation-message" role="alert" aria-live="polite"></span>
+        </div>
+
+        <!-- Currency selectors + swap -->
+        <div class="conversion-row">
+          <div id="from-currency-container" class="currency-selector-container" aria-label="From currency"></div>
+          <button
+            id="swap-btn"
+            class="swap-btn"
+            type="button"
+            aria-label="Swap currencies"
+            title="Swap source and target currencies"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
+              <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+          </button>
+          <div id="to-currency-container" class="currency-selector-container" aria-label="To currency"></div>
+        </div>
+
+        <!-- Result display -->
+        <section aria-labelledby="result-label">
+          <span id="result-label" class="input-label">Converted Amount</span>
+          <div
+            id="result-display"
+            class="result-display"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            aria-label="Conversion result"
+          >—</div>
+        </section>
+
+        <!-- Rate info bar -->
+        <div class="rate-info-bar" role="contentinfo" aria-label="Exchange rate information">
+          <span id="rate-detail">—</span>
+          <span id="rate-timestamp">Rates loading…</span>
+        </div>
+      </section>
+
+      <!-- ── History Panel ── -->
+      <section
+        class="history-panel glass-card"
+        aria-labelledby="history-heading"
+      >
+        <div class="history-header">
+          <h2 id="history-heading">Conversion History</h2>
+          <button
+            id="clear-btn"
+            class="clear-btn"
+            type="button"
+            aria-label="Clear all conversion history"
+          >Clear History</button>
+        </div>
+
+        <ul
+          id="history-list"
+          class="history-list"
+          aria-label="Conversion history list"
+          aria-live="polite"
+        ></ul>
+
+        <div id="empty-state" class="empty-state" aria-live="polite">
+          No conversions yet. Enter an amount above to get started.
+        </div>
+
+        <button
+          id="export-btn"
+          class="export-btn"
+          type="button"
+          aria-label="Export conversion history as PDF"
+        >⬇ Export PDF</button>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================================================================
+       FOOTER
+  ================================================================ -->
+  <footer role="contentinfo">
+    <div class="app-container">
+      <p>
+        Exchange rates provided by
+        <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">
+          ExchangeRate-API
+        </a>
+        · Built with HTML, CSS &amp; JS
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast notification -->
+  <div
+    id="toast"
+    class="toast"
+    role="alert"
+    aria-live="assertive"
+    aria-atomic="true"
+  >
+    <button class="toast-close" aria-label="Dismiss notification" id="toast-close">&#x2715;</button>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- CDN: jsPDF + autotable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- App entry point -->
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

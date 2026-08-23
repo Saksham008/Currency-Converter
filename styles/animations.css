@@ -1,0 +1,119 @@
+/* ==========================================================================
+   animations.css — Keyframes, animation classes, and reduced-motion support
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------------------- */
+
+/* Panel intro: fade in while rising from 16px below final position */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Result flip: fade-through effect for result number updates */
+@keyframes resultFlip {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  60% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Swap rotate: 180° rotation for the swap currencies icon */
+@keyframes swapRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+/* History slide-in: item slides down from just above its final position */
+@keyframes historySlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Animation utility classes (applied by Animator JS module)
+   -------------------------------------------------------------------------- */
+
+.animate-panel-intro {
+  animation: fadeInUp 600ms ease both;
+}
+
+.animate-result-flip {
+  animation: resultFlip 300ms ease both;
+}
+
+.animate-swap-rotate {
+  animation: swapRotate 300ms ease forwards;
+}
+
+.animate-history-slide-in {
+  animation: historySlideIn 250ms ease both;
+}
+
+/* --------------------------------------------------------------------------
+   Interactive element transitions
+   -------------------------------------------------------------------------- */
+
+button,
+input,
+select {
+  transition:
+    transform          150ms ease,
+    background-color   150ms ease,
+    border-color       150ms ease,
+    box-shadow         150ms ease;
+}
+
+button:hover,
+button:focus-visible,
+input:hover,
+input:focus-visible,
+select:hover,
+select:focus-visible {
+  transform: scale(1.05);
+}
+
+/* --------------------------------------------------------------------------
+   Reduced-motion — override all durations for users who prefer less motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration:   0ms !important;
+    animation-delay:      0ms !important;
+    transition-duration:  0ms !important;
+    transition-delay:     0ms !important;
+  }
+}

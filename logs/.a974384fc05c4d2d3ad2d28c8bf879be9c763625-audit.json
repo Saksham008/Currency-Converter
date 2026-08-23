@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "c:\\Users\\saksh\\OneDrive\\Desktop\\KIRO\\logs\\.a974384fc05c4d2d3ad2d28c8bf879be9c763625-audit.json",
+    "files": [
+        {
+            "date": 1787501234984,
+            "name": "c:\\Users\\saksh\\OneDrive\\Desktop\\KIRO\\logs\\mcp-puppeteer-2026-08-23.log",
+            "hash": "b070ee704e3fc6a80b449dd84b8c6bf9e495ded0eb623ec3daeb59a1988862c9"
+        }
+    ],
+    "hashType": "sha256"
+}
