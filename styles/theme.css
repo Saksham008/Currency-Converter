@@ -14,6 +14,7 @@
   /* Backgrounds */
   --color-bg-primary:        #0a0a1a;
   --color-bg-secondary:      #0f0f2d;
+  --color-bg-elevated:       #17172f;
   --color-bg-card:           rgba(255, 255, 255, 0.08);
   --color-bg-card-hover:     rgba(255, 255, 255, 0.12);
 
@@ -25,6 +26,7 @@
   --color-text-primary:      #f0f0ff;   /* ~16.5:1 */
   --color-text-secondary:    #a0a0c0;   /*  ~5.1:1 */
   --color-text-muted:        #606080;   /* used only for decorative / non-essential text */
+  --color-result:            #ffffff;
 
   /* Accent */
   --color-accent:            #7c6ff7;
@@ -57,6 +59,7 @@
   /* Backgrounds */
   --color-bg-primary:        #f0f2ff;
   --color-bg-secondary:      #e8ebff;
+  --color-bg-elevated:       #ffffff;
   --color-bg-card:           rgba(255, 255, 255, 0.72);
   --color-bg-card-hover:     rgba(255, 255, 255, 0.85);
 
@@ -68,6 +71,7 @@
   --color-text-primary:      #0f0f2d;   /* ~16.0:1 */
   --color-text-secondary:    #3a3a6e;   /*  ~7.4:1 */
   --color-text-muted:        #6b6b9e;   /*  ~4.6:1 */
+  --color-result:            #312e81;
 
   /* Accent */
   --color-accent:            #5b50e8;
@@ -86,6 +90,11 @@
   --glass-border:            rgba(0, 0, 0, 0.10);
   --glass-blur:              blur(20px);
   --glass-shadow:            0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+body {
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
 }
 
 /* ==========================================================================
@@ -149,4 +158,69 @@
 @keyframes auroraFloat {
   from { transform: translate(0, 0) scale(1); }
   to   { transform: translate(5%, 5%) scale(1.1); }
+}
+
+/* View-specific, CSS-only background layers */
+.view-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  overflow: hidden;
+}
+
+.background-home {
+  background:
+    radial-gradient(circle at 10% 15%, rgba(59, 130, 246, 0.38), transparent 42%),
+    radial-gradient(circle at 88% 78%, rgba(236, 72, 153, 0.30), transparent 42%),
+    var(--color-bg-primary);
+}
+
+.background-home::before,
+.background-home::after {
+  content: '';
+  position: absolute;
+  width: 58vw;
+  height: 58vw;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.34;
+  animation: auroraFloat 16s ease-in-out infinite alternate;
+}
+
+.background-home::before {
+  top: -28%;
+  left: -15%;
+  background: #4f46e5;
+}
+
+.background-home::after {
+  right: -18%;
+  bottom: -30%;
+  background: #a855f7;
+  animation-delay: -8s;
+}
+
+.background-history {
+  background-color: #090b16;
+  background-image:
+    linear-gradient(rgba(124, 111, 247, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 111, 247, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, rgba(51, 65, 85, 0.42), transparent 55%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+}
+
+:root[data-theme="light"] .background-history {
+  background-color: #e8eaf4;
+  background-image:
+    radial-gradient(circle, rgba(49, 46, 129, 0.13) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.32), transparent 55%);
+  background-size: 24px 24px, 100% 100%;
+}
+
+body[data-view="home"] .background-home,
+body[data-view="history"] .background-history {
+  opacity: 1;
 }

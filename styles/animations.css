@@ -94,12 +94,8 @@ select {
     box-shadow         150ms ease;
 }
 
-button:hover,
-button:focus-visible,
-input:hover,
-input:focus-visible,
-select:hover,
-select:focus-visible {
+.swap-btn:hover,
+.theme-toggle:hover {
   transform: scale(1.05);
 }
 

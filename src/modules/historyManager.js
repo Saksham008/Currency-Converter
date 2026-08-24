@@ -2,6 +2,25 @@ const HISTORY_KEY = 'cc_history';
 const MAX_RECORDS = 100;
 const DISPLAY_LIMIT = 50;
 
+function isValidRecord(record) {
+  return Boolean(
+    record &&
+    typeof record === 'object' &&
+    typeof record.id === 'string' &&
+    Number.isFinite(record.amount) &&
+    record.amount > 0 &&
+    typeof record.from === 'string' &&
+    /^[A-Z]{3}$/.test(record.from) &&
+    typeof record.to === 'string' &&
+    /^[A-Z]{3}$/.test(record.to) &&
+    Number.isFinite(record.result) &&
+    Number.isFinite(record.rate) &&
+    record.rate > 0 &&
+    typeof record.timestamp === 'string' &&
+    !Number.isNaN(Date.parse(record.timestamp))
+  );
+}
+
 export const HistoryManager = {
 
   /**
@@ -25,7 +44,7 @@ export const HistoryManager = {
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
-      return parsed;
+      return parsed.filter(isValidRecord).slice(0, MAX_RECORDS);
     } catch (e) {
       console.warn('HistoryManager: failed to parse stored history.', e);
       return [];

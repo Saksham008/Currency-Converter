@@ -58,7 +58,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - All codes must match `/^[A-Z]{3}$/` and all names must be non-empty strings
     - _Requirements: 1.1, 1.4_
 
-  - [ ]* 3.2 Write property test for currency list structure (Property 2)
+  - [x]* 3.2 Write property test for currency list structure (Property 2)
     - **Property 2: Currency list completeness and structure**
     - **Validates: Requirement 1.4**
     - For every entry in `CURRENCIES`, assert `code` matches `/^[A-Z]{3}$/` and `name` is a non-empty string
@@ -69,7 +69,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - Return `{ valid: true, value: number }` for all other positive finite numbers
     - _Requirements: 1.6, 1.7, 1.8_
 
-  - [ ]* 4.2 Write property test for input validation (Property 4)
+  - [x]* 4.2 Write property test for input validation (Property 4)
     - **Property 4: Input validation rejects all invalid amounts**
     - **Validates: Requirements 1.6, 1.7, 1.8**
     - Use `fc.oneof(fc.constant(''), fc.string(), fc.integer({ max: 0 }).map(String), fc.double({ min: 1e12 }).map(String))` to generate invalid inputs
@@ -78,7 +78,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - Return `parseFloat((amount * (toRate / fromRate)).toFixed(4))`
     - _Requirements: 1.2_
 
-  - [ ]* 4.4 Write property test for conversion arithmetic precision (Property 1)
+  - [x]* 4.4 Write property test for conversion arithmetic precision (Property 1)
     - **Property 1: Conversion arithmetic precision**
     - **Validates: Requirement 1.2**
     - Use `fc.float({ min: 0.01, max: 1e9 })` for amount and both rates; assert result equals `parseFloat((amount * (rateTo / rateFrom)).toFixed(4))`
@@ -92,7 +92,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - Return `true` iff `(now - cachedAt) < 3_600_000`
     - _Requirements: 2.2, 2.3_
 
-  - [ ]* 5.2 Write property test for cache validity logic (Property 5)
+  - [x]* 5.2 Write property test for cache validity logic (Property 5)
     - **Property 5: Cache validity is determined solely by age**
     - **Validates: Requirements 2.2, 2.3**
     - Use `fc.integer()` for `cachedAt` and `now`; assert return value is `(now - cachedAt) < 3_600_000`
@@ -109,7 +109,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - Implement `formatTimestamp(ts)` helper: return human-readable local date/time, never "Invalid Date"
     - _Requirements: 2.6, 2.7_
 
-  - [ ]* 5.5 Write property test for timestamp formatting (Property 6)
+  - [x]* 5.5 Write property test for timestamp formatting (Property 6)
     - **Property 6: Timestamp formatting produces a valid date string**
     - **Validates: Requirement 2.7**
     - Use `fc.date()` mapped to ISO string; assert result is non-empty, contains no "Invalid Date", and contains the 4-digit year
@@ -125,7 +125,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - `load`: parse from `localStorage`; return `[]` on missing/corrupt data
     - _Requirements: 3.3_
 
-  - [ ]* 6.2 Write property test for history localStorage round-trip (Property 9)
+  - [x]* 6.2 Write property test for history localStorage round-trip (Property 9)
     - **Property 9: History localStorage round-trip**
     - **Validates: Requirement 3.3**
     - Generate arbitrary arrays of `HistoryRecord`-shaped objects; assert `load(persist(records))` deeply equals the original list
@@ -135,12 +135,12 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - `getAll`: `load()` then return slice of newest 50 for display
     - _Requirements: 3.1, 3.2, 3.7_
 
-  - [ ]* 6.4 Write property test for history append round-trip (Property 7)
+  - [x]* 6.4 Write property test for history append round-trip (Property 7)
     - **Property 7: History append round-trip**
     - **Validates: Requirement 3.1**
     - Start with empty store, add one record, assert `getAll()[0]` deeply equals the record
 
-  - [ ]* 6.5 Write property test for history display order and cap (Property 8)
+  - [x]* 6.5 Write property test for history display order and cap (Property 8)
     - **Property 8: History display order and cap**
     - **Validates: Requirement 3.2**
     - Generate 1–200 records with distinct ISO timestamps; assert `getAll()` returns `min(N, 50)` entries in descending timestamp order
@@ -149,17 +149,17 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - Remove all records; call `persist([])`; return `[]`
     - _Requirements: 3.6_
 
-  - [ ]* 6.7 Write property test for clear history (Property 10)
+  - [x]* 6.7 Write property test for clear history (Property 10)
     - **Property 10: Clear history produces empty store**
     - **Validates: Requirement 3.6**
     - Populate store with ≥1 record, call `clear()`, assert `getAll()` returns `[]`
 
-  - [ ]* 6.8 Write property test for history capacity invariant (Property 11)
+  - [x]* 6.8 Write property test for history capacity invariant (Property 11)
     - **Property 11: History capacity invariant**
     - **Validates: Requirement 3.7**
     - Generate sequences of 1–200 `add` calls; assert `getAll()` never exceeds 100 and oldest records are discarded first
 
-- [~] 7. Checkpoint — test core modules
+- [x] 7. Checkpoint — test core modules
   - Ensure all tests pass for `converter.js`, `exchangeRateProvider.js`, `historyManager.js`. Ask the user if questions arise.
 
 - [x] 8. Implement `src/modules/currencySelector.js` — search and filter
@@ -167,7 +167,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - Return full list when `query === ''`; otherwise return entries where `code` or `name` contains query (case-insensitive)
     - _Requirements: 7.2, 7.4_
 
-  - [ ]* 8.2 Write property test for currency filter correctness (Property 14)
+  - [x]* 8.2 Write property test for currency filter correctness (Property 14)
     - **Property 14: Currency filter correctness**
     - **Validates: Requirements 7.2, 7.4**
     - Generate arbitrary `Currency[]` and query strings; assert every returned entry satisfies the case-insensitive inclusion check; assert empty query returns full list
@@ -178,12 +178,12 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - Show "No results found" message when filtered list is empty
     - _Requirements: 1.4, 7.1, 7.2, 7.3, 8.3_
 
-- [ ] 9. Implement `src/modules/pdfExporter.js` — PDF generation
-  - [ ] 9.1 Implement `PdfExporter.generateFilename(date)`
+- [x] 9. Implement `src/modules/pdfExporter.js` — PDF generation
+  - [x] 9.1 Implement `PdfExporter.generateFilename(date)`
     - Return `currency-conversion-report-YYYY-MM-DD.pdf` using local year/month/day of `date`
     - _Requirements: 4.4_
 
-  - [ ]* 9.2 Write property test for PDF filename pattern (Property 12)
+  - [x]* 9.2 Write property test for PDF filename pattern (Property 12)
     - **Property 12: PDF filename matches date pattern**
     - **Validates: Requirement 4.4**
     - Use `fc.date()` as input; assert result matches `/^currency-conversion-report-\d{4}-\d{2}-\d{2}\.pdf$/` and the date portion matches local YYYY-MM-DD of the input
@@ -202,7 +202,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - `getCurrent`: return current mode string
     - _Requirements: 5.5, 5.6_
 
-  - [ ]* 10.2 Write property test for theme toggle involution (Property 13)
+  - [x]* 10.2 Write property test for theme toggle involution (Property 13)
     - **Property 13: Color mode toggle is an involution**
     - **Validates: Requirement 5.6**
     - For each initial mode in `['dark', 'light']`, call `toggle()` twice; assert mode and `localStorage` state are unchanged
@@ -217,8 +217,8 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - No-op when `reduced-motion` class is present on `<html>`
     - _Requirements: 6.1, 6.2, 6.4, 6.5_
 
-- [ ] 12. Build `index.html` — markup, CDN scripts, and landmark regions
-  - [ ] 12.1 Write the full HTML document
+- [x] 12. Build `index.html` — markup, CDN scripts, and landmark regions
+  - [x] 12.1 Write the full HTML document
     - `<title>Currency Converter</title>`
     - Link all 5 CSS files in order: `base.css`, `theme.css`, `layout.css`, `animations.css`, `components.css`
     - CDN `<script>` tags for jsPDF and jspdf-autotable before closing `</body>`
@@ -227,7 +227,7 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - All inputs/buttons/selects have `aria-label` or associated `<label>` elements
     - _Requirements: 4.3, 8.2, 8.3, 8.5_
 
-  - [~] 12.2 Add converter card markup
+  - [x] 12.2 Add converter card markup
     - Amount `<input type="number">` with label, inline error `<span>` (hidden by default)
     - Source and target currency containers for `CurrencySelector.render()`
     - Swap `<button>` with swap icon and `aria-label="Swap currencies"`
@@ -235,25 +235,26 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - `.rate-info-bar` for last-updated timestamp
     - _Requirements: 1.2, 1.4, 1.5, 1.6, 2.7, 8.2, 8.3_
 
-  - [~] 12.3 Add history panel and export button markup
+  - [x] 12.3 Add history panel and export button markup
     - `.history-panel` with `<h2>`, history list `<ul>`, "Clear History" `<button>`, "Export PDF" `<button>` (hidden initially)
     - Empty-state message element (hidden when records exist)
     - _Requirements: 3.2, 3.5, 4.1_
 
-- [ ] 13. Implement `src/main.js` — app bootstrap and event wiring
-  - [~] 13.1 Bootstrap the app on `DOMContentLoaded`
+- [x] 13. Implement `src/main.js` — app bootstrap and event wiring
+  - [x] 13.1 Bootstrap the app on `DOMContentLoaded`
     - Call `ThemeManager.init()`, `Animator.init()`, `ExchangeRateProvider.init()`
     - On `ExchangeRateProvider.init()` resolve: populate currency selectors via `CurrencySelector.render()`, enable amount input
     - On reject (no cache + network fail): disable amount input, show error card
     - Display stale-cache notification if `staleCacheFlag` is set
     - _Requirements: 2.1, 2.4, 2.5, 5.5_
 
-  - [~] 13.2 Wire conversion event handlers
-    - `input` event on amount field: debounce 300ms → call `Converter.convert()` → update result display + `aria-live` region → call `resultFlip` animation → call `HistoryManager.add()` on valid result
-    - `change` events on currency selectors: recompute conversion within 300ms
+  - [x] 13.2 Wire conversion event handlers
+    - `input` event on amount field validates state and enables the "Convert Currency" button only for valid values while leaving the result unchanged
+    - Currency selector and swap events update form state without calculating automatically
+    - "Convert Currency" click calls `Converter.convert()`, updates the result and `aria-live` region, plays `resultFlip`, and calls `HistoryManager.add()` on success
     - _Requirements: 1.2, 1.3, 3.1, 6.2, 8.2_
 
-  - [~] 13.3 Wire swap, history, theme, and export handlers
+  - [x] 13.3 Wire swap, history, theme, and export handlers
     - Swap button `click`: exchange selector values, recompute, play `swapRotate` animation
     - History record `click`: populate form fields from record
     - "Clear History" `click`: call `HistoryManager.clear()`, re-render panel, show empty-state message
@@ -262,42 +263,50 @@ Build a zero-dependency (no bundler, no package manager) single-page currency co
     - History panel re-render: play `historySlideIn` on newly added row, display last-updated timestamp
     - _Requirements: 1.5, 3.4, 3.5, 3.6, 4.1, 5.6, 6.1, 6.4, 6.5_
 
-- [~] 14. Checkpoint — integration smoke check
+- [x] 14. Checkpoint — integration smoke check
   - Ensure all unit and property tests pass (`npx vitest --run`). Ask the user if questions arise.
 
-- [ ] 15. Write integration and unit tests
-  - [ ]* 15.1 Write integration tests for ExchangeRateProvider (mocked fetch)
+- [x] 15. Write integration and unit tests
+  - [x]* 15.1 Write integration tests for ExchangeRateProvider (mocked fetch)
     - Mock `fetch` to verify: successful fetch stores rates in `localStorage` (Req 2.1)
     - Mock `fetch` to reject with valid cache: assert stale-cache flag set (Req 2.4)
     - Mock `fetch` to reject with no cache: assert noRatesFlag set (Req 2.5)
     - Mock successful fetch: assert `getLastUpdated()` returns ISO string (Req 2.6)
 
-  - [ ]* 15.2 Write unit tests for Converter edge cases
+  - [x]* 15.2 Write unit tests for Converter edge cases
     - History record click populates form (Req 3.4)
     - Export PDF button appears after first conversion (Req 4.1)
     - PDF error notification shown when jsPDF throws (Req 4.6)
     - Dark mode is default when no preference stored (Req 5.5)
 
-  - [ ]* 15.3 Write accessibility unit tests
+  - [x]* 15.3 Write accessibility unit tests
     - Assert `aria-live` region is updated on conversion (Req 8.2)
     - Assert `<title>` and landmark regions `<header>`, `<main>`, `<footer>` are present (Req 8.5)
     - Assert search input has `maxlength=100` (Req 7.1)
 
-  - [ ]* 15.4 Write property test for accessible labels (Property 15)
+  - [x]* 15.4 Write property test for accessible labels (Property 15)
     - **Property 15: Accessible labels for all interactive elements**
     - **Validates: Requirement 8.3**
     - For each rendered page state, assert every `input, button, select, [role="button"], [role="combobox"]` has `aria-label`, `aria-labelledby`, or an associated `<label>` via `for`/`id`
 
-  - [ ]* 15.5 Write property test for swap involution (Property 3)
+  - [x]* 15.5 Write property test for swap involution (Property 3)
     - **Property 3: Swap is an involution**
     - **Validates: Requirement 1.5**
     - Generate arbitrary `(source, target)` currency code pairs; assert two consecutive swaps restore original pair and conversion result is unchanged
 
-  - [ ]* 15.6 Write integration test for jsPDF content (mocked)
+  - [x]* 15.6 Write integration test for jsPDF content (mocked)
     - Use `vi.spyOn` to assert `PdfExporter.export()` calls jsPDF with correct header, summary, and table columns (Req 4.5)
 
-- [~] 16. Final checkpoint — full test suite
+- [x] 16. Final checkpoint — full test suite
   - Run `npx vitest --run --coverage` and confirm all tests pass. Verify coverage ≥ 90% for `converter.js`, `historyManager.js`, `pdfExporter.js`, `exchangeRateProvider.js`, `currencySelector.js`. Ask the user if questions arise.
+
+- [x] 17. Refactor into a routed application shell
+  - [x] 17.1 Add fixed header, accessible overlay drawer, backdrop/Escape closing, and hash-routed Home/History navigation
+  - [x] 17.2 Center the converter-only Home view and add CSS-only crossfading view backgrounds
+  - [x] 17.3 Build the dedicated History view with search, date range, pair filters, reset, clear, and export controls
+  - [x] 17.4 Add separate record restore/details actions and on-demand Frankfurter historical trends with graceful fallback
+  - [x] 17.5 Add stable `data-testid` selectors and navigation/history/provider test coverage
+  - _Requirements: 9.1–9.8_
 
 ---
 

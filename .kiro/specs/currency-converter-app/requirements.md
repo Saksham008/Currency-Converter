@@ -25,15 +25,15 @@ A client-side currency converter web application built with HTML, CSS, and JavaS
 
 ### Requirement 1: Core Currency Conversion
 
-**User Story:** As a User, I want to enter an amount and select source and target currencies, so that I can instantly see the converted value.
+**User Story:** As a User, I want to enter an amount, select source and target currencies, and explicitly start conversion so that I stay in control of when results are created.
 
 #### Acceptance Criteria
 
 1. THE Converter SHALL support conversion between a minimum of 50 distinct currencies.
-2. WHEN the User enters a numeric amount in the input field, THE Converter SHALL compute and display the converted amount, rounded to 4 decimal places, within 300ms of the last keystroke.
-3. WHEN the User changes the source or target currency via the Currency_Selector, THE Converter SHALL recompute and display the updated converted amount within 300ms.
+2. WHEN the User enters a valid numeric amount and exchange rates are available, THE App SHALL enable the "Convert Currency" button without calculating automatically. WHEN the User activates that button, THE Converter SHALL display the result rounded to 4 decimal places and append the successful conversion to history.
+3. WHEN the User changes the source or target currency via the Currency_Selector, THE App SHALL wait for the User to activate the "Convert Currency" button before displaying a result.
 4. THE Currency_Selector SHALL present currencies identified by their ISO 4217 code (e.g., USD, EUR, GBP) and their full name (e.g., United States Dollar).
-5. THE App SHALL provide a swap button that exchanges the source and target currency selections. WHEN the swap button is clicked, THE Converter SHALL exchange the source and target currency selections and recompute the result using the current amount.
+5. THE App SHALL provide a swap button that exchanges the source and target currency selections. WHEN the swap button is clicked, THE App SHALL exchange the selections and wait for the User to activate the "Convert Currency" button.
 6. IF the User enters a non-numeric value or leaves the amount field empty while a source and target currency are selected, THEN THE Converter SHALL display an inline validation message stating that a valid number is required and SHALL NOT perform a conversion calculation.
 7. IF the User enters a value less than or equal to zero, THEN THE Converter SHALL display an inline validation message stating that the amount must be a positive number and SHALL NOT perform a conversion calculation.
 8. IF the User enters a numeric value greater than 999,999,999,999 (one trillion minus one), THEN THE Converter SHALL display an inline validation message stating that the amount exceeds the maximum allowed value.
@@ -142,3 +142,20 @@ A client-side currency converter web application built with HTML, CSS, and JavaS
 3. THE App SHALL provide an `aria-label` or an associated `<label>` element for every interactive control so that screen readers identify the control's purpose without relying on visual context.
 4. THE App SHALL provide visible focus indicators on all interactive elements such that the focus ring color has a minimum contrast ratio of 3:1 against the background immediately behind the element, and the focus indicator area is at least 2 CSS pixels wide.
 5. THE App SHALL include a `<title>` element containing the app name and SHALL use landmark regions (`<main>`, `<header>`, `<section>`) to support screen reader navigation.
+
+---
+
+### Requirement 9: Application Navigation and History Insights
+
+**User Story:** As a User, I want focused converter and history views so that I can complete conversions without clutter and analyze previous activity separately.
+
+#### Acceptance Criteria
+
+1. THE App SHALL provide a fixed header with an overlay navigation drawer that opens through JavaScript, closes on backdrop click or Escape, and maintains accurate ARIA state.
+2. THE App SHALL expose hash-routed Home and History views while keeping the inactive view hidden and inert.
+3. THE Home view SHALL center the converter card and SHALL NOT display conversion-history records.
+4. THE History view SHALL provide search, From/To date, and currency-pair filters that can be combined and reset.
+5. EACH history record SHALL provide separate controls to restore the conversion and expand additional details.
+6. WHEN details are expanded, THE App SHALL request a short historical trend from Frankfurter and display a CSS-generated trend chart, or a meaningful fallback when the pair is unsupported or unavailable.
+7. THE App SHALL crossfade between a CSS aurora background for Home and a CSS analytical grid background for History while respecting reduced-motion preferences.
+8. ALL new interactive navigation, filtering, and detail controls SHALL have accessible labels and stable `data-testid` selectors.

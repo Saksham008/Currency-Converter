@@ -31,28 +31,35 @@ export const CurrencySelector = {
     const container = document.getElementById(containerId);
     if (!container) return;
 
-    const selected = currencies.find(c => c.code === selectedCode) || currencies[0];
+    if (typeof container._currencySelectorCleanup === 'function') {
+      container._currencySelectorCleanup();
+    }
+
+    const selected = currencies.find(c => c.code === selectedCode) || null;
+    const selectorLabel = container.getAttribute('aria-label') || 'Currency';
 
     container.innerHTML = `
+      <span class="currency-selector-label">${selectorLabel}</span>
       <div class="currency-selector-wrapper">
         <button
           type="button"
           class="currency-trigger"
           aria-haspopup="listbox"
           aria-expanded="false"
-          aria-label="Select currency: ${selected.code} ${selected.name}"
+          aria-controls="${containerId}-list"
+          aria-label="${selected
+            ? `${selectorLabel}: ${selected.code} ${selected.name}`
+            : `${selectorLabel}: no currency selected`}"
           id="${containerId}-trigger"
         >
-          <span class="currency-flag" aria-hidden="true">${selected.flag}</span>
-          <span class="currency-code">${selected.code}</span>
-          <span class="currency-name">${selected.name}</span>
+          <span class="currency-flag" aria-hidden="true">${selected?.flag || ''}</span>
+          <span class="currency-code">${selected?.code || ''}</span>
+          <span class="currency-name">${selected?.name || 'Select currency'}</span>
           <span class="currency-chevron" aria-hidden="true">&#9662;</span>
         </button>
 
         <div
           class="currency-dropdown"
-          role="listbox"
-          aria-labelledby="${containerId}-trigger"
           id="${containerId}-dropdown"
         >
           <input
@@ -64,7 +71,12 @@ export const CurrencySelector = {
             autocomplete="off"
             spellcheck="false"
           />
-          <ul class="currency-list" role="presentation"></ul>
+          <ul
+            class="currency-list"
+            id="${containerId}-list"
+            role="listbox"
+            aria-label="${selectorLabel} options"
+          ></ul>
           <div class="no-results" style="display:none">No results found</div>
         </div>
       </div>
@@ -114,7 +126,7 @@ export const CurrencySelector = {
       trigger.querySelector('.currency-flag').textContent = currency.flag;
       trigger.querySelector('.currency-code').textContent = currency.code;
       trigger.querySelector('.currency-name').textContent = currency.name;
-      trigger.setAttribute('aria-label', `Select currency: ${currency.code} ${currency.name}`);
+      trigger.setAttribute('aria-label', `${selectorLabel}: ${currency.code} ${currency.name}`);
       closeDropdown();
       if (typeof onSelect === 'function') onSelect(currency.code);
     };
@@ -128,10 +140,11 @@ export const CurrencySelector = {
       searchInput.focus();
     };
 
-    const closeDropdown = () => {
+    const closeDropdown = ({ returnFocus = true } = {}) => {
+      if (!isOpen()) return;
       dropdown.classList.remove('open');
       trigger.setAttribute('aria-expanded', 'false');
-      trigger.focus();
+      if (returnFocus) trigger.focus();
     };
 
     const isOpen = () => dropdown.classList.contains('open');
@@ -153,13 +166,32 @@ export const CurrencySelector = {
     });
 
     // Close on outside click
-    document.addEventListener('click', (e) => {
-      if (!wrapper.contains(e.target)) closeDropdown();
-    }, { capture: true });
+    const handleOutsideClick = (e) => {
+      if (!wrapper.contains(e.target)) closeDropdown({ returnFocus: false });
+    };
+    document.addEventListener('click', handleOutsideClick, { capture: true });
+    container._currencySelectorCleanup = () => {
+      document.removeEventListener('click', handleOutsideClick, { capture: true });
+    };
 
     // Close on Escape
     dropdown.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeDropdown();
+      if (e.key === 'Escape') {
+        closeDropdown();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+
+      const options = [...list.querySelectorAll('[role="option"]')];
+      if (options.length === 0) return;
+      e.preventDefault();
+      const currentIndex = options.indexOf(document.activeElement);
+      let nextIndex;
+      if (e.key === 'Home') nextIndex = 0;
+      else if (e.key === 'End') nextIndex = options.length - 1;
+      else if (e.key === 'ArrowUp') nextIndex = currentIndex <= 0 ? options.length - 1 : currentIndex - 1;
+      else nextIndex = currentIndex >= options.length - 1 ? 0 : currentIndex + 1;
+      options[nextIndex].focus();
     });
 
     // Initial render

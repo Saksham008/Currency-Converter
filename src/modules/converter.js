@@ -1,3 +1,5 @@
+export const MAX_AMOUNT = 999_999_999_999;
+
 export const Converter = {
   /**
    * Validates the raw amount string input from the user.
@@ -20,8 +22,8 @@ export const Converter = {
       return { valid: false, message: 'Amount must be a positive number.' };
     }
     // Exceeds maximum
-    if (num > 999_999_999_999) {
-      return { valid: false, message: 'Amount exceeds the maximum allowed value.' };
+    if (num > MAX_AMOUNT) {
+      return { valid: false, message: `Amount cannot exceed ${MAX_AMOUNT.toLocaleString()}.` };
     }
     return { valid: true, value: num };
   },

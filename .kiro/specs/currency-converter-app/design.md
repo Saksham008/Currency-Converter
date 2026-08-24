@@ -11,6 +11,12 @@ The application provides:
 - One-click PDF export of conversion results and history via **jsPDF + jspdf-autotable**
 - Full keyboard accessibility and WCAG 2.1 AA compliance
 
+The application shell uses two hash-routed views:
+- `#/home` — a centered, conversion-only workspace
+- `#/history` — a full-width searchable and filterable history workspace
+
+A fixed header opens a JavaScript-controlled overlay drawer. Historical record details use `HistoricalRateProvider` to request a short trend from Frankfurter on demand; unsupported pairs fall back to the stored conversion rate without changing the existing history schema.
+
 **Key design decisions:**
 1. **Zero dependencies installed via package manager** — all third-party libraries are loaded from a CDN (`<script>` tags in HTML). This keeps deployment a single `index.html` file drag-and-drop.
 2. **open.er-api.com** is the primary rate source (160+ currencies, no API key, daily refresh, attribution required). Frankfurter (`api.frankfurter.dev`) is not used as a fallback because it only covers ~33 currencies; instead, the app falls back to the most-recently cached rates when the network call fails.
@@ -46,6 +52,7 @@ src/
 │   ├── converter.js              — pure arithmetic, validation
 │   ├── currencySelector.js       — search/filter, rendering
 │   ├── historyManager.js         — CRUD on localStorage history
+│   ├── historicalRateProvider.js — on-demand Frankfurter trend data
 │   ├── pdfExporter.js            — PDF generation via jsPDF
 │   ├── themeManager.js           — dark/light toggle, persistence
 │   └── animator.js               — JS-driven animations, reduced-motion

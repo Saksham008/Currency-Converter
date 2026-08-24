@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Currency Converter — convert between 160+ currencies instantly with live exchange rates." />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://open.er-api.com https://api.frankfurter.dev; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+  />
   <title>Currency Converter</title>
 
   <!-- CSS -->
@@ -13,175 +17,196 @@
   <link rel="stylesheet" href="styles/animations.css" />
   <link rel="stylesheet" href="styles/components.css" />
 </head>
-<body>
+<body data-view="home">
+  <div class="view-background background-home" aria-hidden="true"></div>
+  <div class="view-background background-history" aria-hidden="true"></div>
 
-  <!-- Animated aurora background (decorative, hidden from AT) -->
-  <div class="aurora-bg" aria-hidden="true"></div>
+  <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Screen-reader live region for dynamic announcements -->
-  <div
-    id="sr-live"
-    class="sr-only"
-    aria-live="polite"
-    aria-atomic="true"
-  ></div>
-
-  <!-- ================================================================
-       HEADER
-  ================================================================ -->
-  <header role="banner">
-    <div class="app-container">
-      <div class="app-logo">
+  <header class="app-header" role="banner">
+    <div class="header-left">
+      <button
+        id="nav-toggle"
+        class="nav-toggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-controls="app-drawer"
+        aria-expanded="false"
+        data-testid="nav-toggle"
+      ><span></span><span></span><span></span></button>
+      <a class="app-logo" href="#/home" aria-label="Currency Converter home">
         <span class="app-logo-icon" aria-hidden="true">💱</span>
         <span class="app-title">Currency Converter</span>
-      </div>
-      <button
-        id="theme-toggle"
-        class="theme-toggle"
-        type="button"
-        aria-label="Switch to light mode"
-        title="Toggle color mode"
-      >☀️</button>
+      </a>
     </div>
+    <button
+      id="theme-toggle"
+      class="theme-toggle"
+      type="button"
+      aria-label="Switch to light mode"
+      title="Toggle color mode"
+    >☀️</button>
   </header>
 
-  <!-- ================================================================
-       MAIN
-  ================================================================ -->
-  <main role="main" id="main-content">
-    <div class="app-container">
+  <div id="drawer-backdrop" class="drawer-backdrop" data-testid="drawer-backdrop" hidden></div>
+  <aside
+    id="app-drawer"
+    class="app-drawer"
+    aria-label="Application navigation"
+    aria-hidden="true"
+    inert
+    tabindex="-1"
+    data-testid="drawer"
+  >
+    <div class="drawer-heading">
+      <span>Navigate</span>
+      <button id="drawer-close" class="drawer-close" type="button" aria-label="Close navigation menu">×</button>
+    </div>
+    <nav aria-label="Primary navigation">
+      <a class="drawer-link active" href="#/home" data-view-link="home" data-testid="nav-home" aria-current="page">
+        <span aria-hidden="true">⌂</span> Home <small>Converter</small>
+      </a>
+      <a class="drawer-link" href="#/history" data-view-link="history" data-testid="nav-history">
+        <span aria-hidden="true">↻</span> History
+      </a>
+    </nav>
+  </aside>
 
-      <!-- ── Converter Card ── -->
-      <section
-        class="converter-card glass-card animate-panel-intro"
-        aria-labelledby="converter-heading"
-      >
-        <h1 id="converter-heading" class="sr-only">Currency Converter</h1>
+  <main id="main-content">
+    <section id="view-home" class="app-view home-view" aria-labelledby="converter-heading" data-testid="view-home">
+      <div class="home-stack">
+        <section class="converter-card glass-card animate-panel-intro">
+          <h1 id="converter-heading" class="sr-only">Currency Converter</h1>
+          <div id="rate-error" class="rate-error" role="alert" hidden></div>
 
-        <!-- Amount input -->
-        <div class="input-group">
-          <label for="amount-input" class="input-label">Amount</label>
-          <input
-            type="number"
-            id="amount-input"
-            class="amount-input"
-            placeholder="Enter amount"
-            min="0.0001"
-            step="any"
-            inputmode="decimal"
-            aria-describedby="amount-error"
-            aria-required="true"
-          />
-          <span id="amount-error" class="validation-message" role="alert" aria-live="polite"></span>
-        </div>
+          <div class="input-group">
+            <label for="amount-input" class="input-label">Amount</label>
+            <div class="amount-field">
+              <input
+                type="number"
+                id="amount-input"
+                class="amount-input"
+                placeholder="Enter amount (max 999,999,999,999)"
+                min="0.0001"
+                max="999999999999"
+                step="any"
+                inputmode="decimal"
+                aria-label="Amount, maximum 999,999,999,999"
+                aria-describedby="amount-error"
+                aria-required="true"
+                disabled
+              />
+              <span id="amount-error" class="validation-message" role="alert" aria-live="polite"></span>
+            </div>
+          </div>
 
-        <!-- Currency selectors + swap -->
-        <div class="conversion-row">
-          <div id="from-currency-container" class="currency-selector-container" aria-label="From currency"></div>
-          <button
-            id="swap-btn"
-            class="swap-btn"
-            type="button"
-            aria-label="Swap currencies"
-            title="Swap source and target currencies"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
-              <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
-            </svg>
-          </button>
-          <div id="to-currency-container" class="currency-selector-container" aria-label="To currency"></div>
-        </div>
+          <div class="conversion-row">
+            <div id="from-currency-container" class="currency-selector-container" aria-label="From currency"></div>
+            <button id="swap-btn" class="swap-btn" type="button" aria-label="Swap currencies" title="Swap source and target currencies">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
+                <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+              </svg>
+            </button>
+            <div id="to-currency-container" class="currency-selector-container" aria-label="To currency"></div>
+          </div>
 
-        <!-- Result display -->
-        <section aria-labelledby="result-label">
-          <span id="result-label" class="input-label">Converted Amount</span>
-          <div
-            id="result-display"
-            class="result-display"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            aria-label="Conversion result"
-          >—</div>
+          <button id="convert-btn" class="convert-btn" type="button" aria-label="Convert selected currencies" disabled>Convert Currency</button>
+
+          <section aria-labelledby="result-label">
+            <span id="result-label" class="input-label">Converted Amount</span>
+            <div id="result-display" class="result-display" role="status" aria-live="polite" aria-atomic="true" aria-label="Conversion result">—</div>
+          </section>
+
+          <div class="rate-info-bar" role="contentinfo" aria-label="Exchange rate information">
+            <span id="rate-detail">—</span>
+            <span id="rate-timestamp">Rates loading…</span>
+          </div>
         </section>
 
-        <!-- Rate info bar -->
-        <div class="rate-info-bar" role="contentinfo" aria-label="Exchange rate information">
-          <span id="rate-detail">—</span>
-          <span id="rate-timestamp">Rates loading…</span>
+        <div class="home-quick-pairs" aria-label="Popular currency pairs">
+          <span>Popular pairs</span>
+          <button class="quick-pair" type="button" data-from="USD" data-to="EUR" aria-label="Select US Dollar to Euro" disabled>USD → EUR</button>
+          <button class="quick-pair" type="button" data-from="USD" data-to="INR" aria-label="Select US Dollar to Indian Rupee" disabled>USD → INR</button>
+          <button class="quick-pair" type="button" data-from="EUR" data-to="GBP" aria-label="Select Euro to British Pound" disabled>EUR → GBP</button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- ── History Panel ── -->
-      <section
-        class="history-panel glass-card"
-        aria-labelledby="history-heading"
-      >
-        <div class="history-header">
-          <h2 id="history-heading">Conversion History</h2>
-          <button
-            id="clear-btn"
-            class="clear-btn"
-            type="button"
-            aria-label="Clear all conversion history"
-          >Clear History</button>
-        </div>
-
-        <ul
-          id="history-list"
-          class="history-list"
-          aria-label="Conversion history list"
-          aria-live="polite"
-        ></ul>
-
-        <div id="empty-state" class="empty-state" aria-live="polite">
-          No conversions yet. Enter an amount above to get started.
+    <section id="view-history" class="app-view history-view" aria-labelledby="history-heading" data-testid="view-history" hidden inert>
+      <div class="history-shell">
+        <div class="history-view-heading">
+          <div>
+            <p class="eyebrow">Your activity</p>
+            <h1 id="history-heading">Conversion History</h1>
+            <p>Search, filter, inspect rates, or reuse a previous conversion.</p>
+          </div>
+          <div class="history-actions">
+            <button id="export-btn" class="export-btn" type="button" aria-label="Export conversion history as PDF">↓ Export PDF</button>
+            <button id="clear-btn" class="clear-btn" type="button" aria-label="Clear all conversion history">Clear History</button>
+          </div>
         </div>
 
-        <button
-          id="export-btn"
-          class="export-btn"
-          type="button"
-          aria-label="Export conversion history as PDF"
-        >⬇ Export PDF</button>
-      </section>
+        <section class="history-filters glass-card" aria-label="History filters">
+          <label class="filter-search" for="history-search">
+            <span>Search</span>
+            <input id="history-search" type="search" placeholder="Amount or currency…" maxlength="100" autocomplete="off" data-testid="history-search" />
+          </label>
+          <label for="history-date-from">
+            <span>From date</span>
+            <input id="history-date-from" type="date" data-testid="history-date-from" />
+          </label>
+          <label for="history-date-to">
+            <span>To date</span>
+            <input id="history-date-to" type="date" data-testid="history-date-to" />
+          </label>
+          <label for="history-pair-filter">
+            <span>Currency pair</span>
+            <select id="history-pair-filter" data-testid="history-pair-filter">
+              <option value="">All pairs</option>
+            </select>
+          </label>
+          <button id="history-reset-filters" class="filter-reset" type="button" aria-label="Reset history filters" data-testid="history-reset-filters">Reset</button>
+        </section>
 
-    </div>
+        <div class="history-results-meta">
+          <span id="history-results-count" aria-live="polite">0 conversions</span>
+        </div>
+
+        <section class="history-panel glass-card" aria-label="Conversion records">
+          <ul id="history-list" class="history-list" aria-label="Conversion history list"></ul>
+          <div id="empty-state" class="empty-state" aria-live="polite">
+            <p class="empty-state-title">No conversions yet</p>
+            <p class="empty-state-copy">Complete a conversion on Home and it will appear here.</p>
+          </div>
+        </section>
+      </div>
+    </section>
   </main>
 
-  <!-- ================================================================
-       FOOTER
-  ================================================================ -->
   <footer role="contentinfo">
     <div class="app-container">
-      <p>
-        Exchange rates provided by
-        <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">
-          ExchangeRate-API
-        </a>
-        · Built with HTML, CSS &amp; JS
-      </p>
+      <p>Exchange rates provided by <a href="https://open.er-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a> · Built by <strong>Saksham Vashisth</strong> using Kiro and Cursor</p>
     </div>
   </footer>
 
-  <!-- Toast notification -->
-  <div
-    id="toast"
-    class="toast"
-    role="alert"
-    aria-live="assertive"
-    aria-atomic="true"
-  >
+  <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
     <button class="toast-close" aria-label="Dismiss notification" id="toast-close">&#x2715;</button>
     <span id="toast-message"></span>
   </div>
 
-  <!-- CDN: jsPDF + autotable -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-
-  <!-- App entry point -->
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+    integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"
+    integrity="sha512-2/YdOMV+YNpanLCF5MdQwaoFRVbTmrJ4u4EpqS/USXAQNUDgI5uwYi6J98WVtJKcfe1AbgerygzDFToxAlOGEQ=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
