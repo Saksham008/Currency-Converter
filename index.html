@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="styles/layout.css" />
   <link rel="stylesheet" href="styles/animations.css" />
   <link rel="stylesheet" href="styles/components.css" />
+  <link rel="stylesheet" href="styles/exchange.css" />
 </head>
 <body data-view="home">
   <div class="view-background background-home" aria-hidden="true"></div>
@@ -35,8 +36,8 @@
         data-testid="nav-toggle"
       ><span></span><span></span><span></span></button>
       <a class="app-logo" href="#/home" aria-label="Currency Converter home">
-        <span class="app-logo-icon" aria-hidden="true">💱</span>
-        <span class="app-title">Currency Converter</span>
+        <span class="app-logo-icon" aria-hidden="true">⇄</span>
+        <span class="app-title">Exchange Desk</span>
       </a>
     </div>
     <button
@@ -75,8 +76,12 @@
   <main id="main-content">
     <section id="view-home" class="app-view home-view" aria-labelledby="converter-heading" data-testid="view-home">
       <div class="home-stack">
+        <div class="desk-heading">
+          <h1 id="converter-heading">Currency converter</h1>
+          <a href="#/history">Saved conversions ↗</a>
+        </div>
         <section class="converter-card glass-card animate-panel-intro">
-          <h1 id="converter-heading" class="sr-only">Currency Converter</h1>
+          <div class="entry-pane">
           <div id="rate-error" class="rate-error" role="alert" hidden></div>
 
           <div class="input-group">
@@ -86,7 +91,7 @@
                 type="number"
                 id="amount-input"
                 class="amount-input"
-                placeholder="Enter amount (max 999,999,999,999)"
+                value="1000" placeholder="0.00"
                 min="0.0001"
                 max="999999999999"
                 step="any"
@@ -111,17 +116,19 @@
             <div id="to-currency-container" class="currency-selector-container" aria-label="To currency"></div>
           </div>
 
-          <button id="convert-btn" class="convert-btn" type="button" aria-label="Convert selected currencies" disabled>Convert Currency</button>
+          </div>
 
-          <section aria-labelledby="result-label">
-            <span id="result-label" class="input-label">Converted Amount</span>
+          <section class="quote-pane" aria-labelledby="result-label">
+            <div class="note-top"><span class="note-mark" aria-hidden="true">⇄</span><span id="note-pair"></span></div>
+            <span id="result-label" class="input-label">Converted amount</span>
             <div id="result-display" class="result-display" role="status" aria-live="polite" aria-atomic="true" aria-label="Conversion result">—</div>
-          </section>
 
           <div class="rate-info-bar" role="contentinfo" aria-label="Exchange rate information">
             <span id="rate-detail">—</span>
             <span id="rate-timestamp">Rates loading…</span>
           </div>
+            <button id="convert-btn" class="convert-btn" type="button" disabled>Save conversion</button>
+          </section>
         </section>
 
         <div class="home-quick-pairs" aria-label="Popular currency pairs">
@@ -129,6 +136,29 @@
           <button class="quick-pair" type="button" data-from="USD" data-to="EUR" aria-label="Select US Dollar to Euro" disabled>USD → EUR</button>
           <button class="quick-pair" type="button" data-from="USD" data-to="INR" aria-label="Select US Dollar to Indian Rupee" disabled>USD → INR</button>
           <button class="quick-pair" type="button" data-from="EUR" data-to="GBP" aria-label="Select Euro to British Pound" disabled>EUR → GBP</button>
+        </div>
+        <div class="insights">
+          <section class="desk-tool" aria-labelledby="chart-heading">
+            <header><h2 id="chart-heading">Rate history</h2><div class="periods" aria-label="Chart period">
+              <button type="button" data-days="7" aria-pressed="false">7D</button>
+              <button type="button" data-days="30" aria-pressed="true">30D</button>
+              <button type="button" data-days="90" aria-pressed="false">90D</button>
+            </div></header>
+            <p id="trend-caption" role="status">Waiting for exchange rates…</p>
+            <div id="market-chart"></div>
+          </section>
+          <section class="desk-tool" aria-labelledby="payout-heading">
+            <header><h2 id="payout-heading">Payout estimate</h2></header>
+            <div class="fee-fields">
+              <label for="fee-percent">Transfer fee (%)<input id="fee-percent" type="number" min="0" max="100" step="any" value="0"></label>
+              <label for="fee-fixed">Fixed fee (<span id="fee-code">—</span>)<input id="fee-fixed" type="number" min="0" step="any" value="0"></label>
+            </div>
+            <div class="net-row"><span>After fees</span><output id="net-payout">—</output></div>
+          </section>
+          <section class="desk-tool currency-board" aria-labelledby="board-heading">
+            <header><h2 id="board-heading">Compare currencies</h2><span id="board-amount"></span></header>
+            <div id="currency-board"></div>
+          </section>
         </div>
       </div>
     </section>
@@ -147,6 +177,19 @@
           </div>
         </div>
 
+        <section class="file-studio desk-tool" aria-labelledby="file-heading">
+          <div><h2 id="file-heading">Conversion files</h2>
+            <p>Download your saved history or import a matching conversion table. Files stay on this device.</p>
+          </div>
+          <div class="file-actions">
+            <button type="button" data-file-format="docx">Word <small>.docx</small></button>
+            <button type="button" data-file-format="xlsx">Excel <small>.xlsx</small></button>
+            <button type="button" data-file-format="csv">CSV <small>.csv</small></button>
+            <button type="button" id="pick-file">↑ Import file</button>
+            <input type="file" id="history-file" hidden accept=".docx,.xlsx,.csv" aria-label="Import a conversion file">
+          </div>
+          <p id="file-status" role="status"></p>
+        </section>
         <section class="history-filters glass-card" aria-label="History filters">
           <label class="filter-search" for="history-search">
             <span>Search</span>
@@ -177,7 +220,7 @@
           <ul id="history-list" class="history-list" aria-label="Conversion history list"></ul>
           <div id="empty-state" class="empty-state" aria-live="polite">
             <p class="empty-state-title">No conversions yet</p>
-            <p class="empty-state-copy">Complete a conversion on Home and it will appear here.</p>
+            <p class="empty-state-copy">Save a conversion to see it here.</p>
           </div>
         </section>
       </div>
@@ -186,7 +229,7 @@
 
   <footer role="contentinfo">
     <div class="app-container">
-      <p>Exchange rates provided by <a href="https://open.er-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a> · Built by <strong>Saksham Vashisth</strong> using Kiro and Cursor</p>
+      <p>Exchange rates provided by <a href="https://open.er-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a></p>
     </div>
   </footer>
 

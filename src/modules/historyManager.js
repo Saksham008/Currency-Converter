@@ -29,8 +29,10 @@ export const HistoryManager = {
   persist(records) {
     try {
       localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
+      return true;
     } catch (e) {
       console.warn('HistoryManager: localStorage quota exceeded, data not persisted.', e);
+      return false;
     }
   },
 

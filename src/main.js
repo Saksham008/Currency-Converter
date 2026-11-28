@@ -1,3 +1,4 @@
+import { initDeskTools, updateDeskTools } from './modules/deskTools.js';
 import { CURRENCIES } from './currencies.js';
 import { Animator } from './modules/animator.js';
 import { Converter, MAX_AMOUNT } from './modules/converter.js';
@@ -9,8 +10,8 @@ import { PdfExporter } from './modules/pdfExporter.js';
 import { ThemeManager } from './modules/themeManager.js';
 
 const state = {
-  from: '',
-  to: '',
+  from: 'USD',
+  to: 'EUR',
   currentConversion: null,
   view: 'home',
   drawerOpen: false,
@@ -131,13 +132,11 @@ export function setView(view, { updateHash = true } = {}) {
 function renderSelectors() {
   CurrencySelector.render('from-currency-container', CURRENCIES, state.from, (code) => {
     state.from = code;
-    clearDisplayedResult();
-    updateConvertButton();
+    refreshQuote();
   });
   CurrencySelector.render('to-currency-container', CURRENCIES, state.to, (code) => {
     state.to = code;
-    clearDisplayedResult();
-    updateConvertButton();
+    refreshQuote();
   });
   updateSelectorAvailability();
 }
@@ -148,10 +147,9 @@ function restoreHistoryRecord(record) {
   state.to = record.to;
   if (amount) amount.value = String(record.amount);
   renderSelectors();
-  clearDisplayedResult();
-  updateConvertButton();
+  refreshQuote();
   setView('home');
-  announce('Previous conversion loaded. Select Convert Currency to calculate it again.');
+  announce('Previous amount and pair restored.');
 }
 
 function createTrendBars(trend) {
@@ -314,7 +312,7 @@ function renderHistory({ animateNewest = false } = {}) {
     title.textContent = hasRecords ? 'No matching conversions' : 'No conversions yet';
     copy.textContent = hasRecords
       ? 'Try changing or resetting your history filters.'
-      : 'Complete a conversion on Home and it will appear here.';
+      : 'Save a conversion to see it here.';
   }
   exportButton.classList.toggle('visible', hasRecords);
   if (historyResultsCount) {
@@ -341,19 +339,20 @@ function clearDisplayedResult() {
   state.currentConversion = null;
 }
 
-function updateConvertButton() {
+function refreshQuote() {
   const { amount, convertButton } = getElements();
   if (!amount || !convertButton) return;
-  const validAmount = Converter.validate(amount.value).valid;
-  const ratesReady = Boolean(ExchangeRateProvider.getRates()) && !amount.disabled;
-  convertButton.disabled = !(validAmount && ratesReady && state.from && state.to);
+  if (!amount.disabled && Converter.validate(amount.value).valid) performConversion({ saveHistory: false });
+  else clearDisplayedResult();
+  updateDeskTools(state.from, state.to, state.currentConversion);
+  convertButton.disabled = !state.currentConversion;
+  convertButton.textContent = 'Save conversion';
 }
 
 function updateSelectorAvailability() {
   const { amount } = getElements();
   if (!amount) return;
-  const canSelect = Converter.validate(amount.value).valid &&
-    Boolean(ExchangeRateProvider.getRates()) &&
+  const canSelect = Boolean(ExchangeRateProvider.getRates()) &&
     !amount.disabled;
   document.querySelectorAll('.currency-trigger').forEach(trigger => {
     trigger.disabled = !canSelect;
@@ -395,19 +394,66 @@ function performConversion({ saveHistory = true } = {}) {
   };
   state.currentConversion = record;
 
-  result.textContent = `${conversion.result.toLocaleString()} ${state.to}`;
+  result.textContent = new Intl.NumberFormat(undefined, { style: 'currency', currency: state.to }).format(conversion.result);
   rateDetail.textContent = `1 ${state.from} = ${conversion.rate} ${state.to}`;
   announce(`${record.amount} ${state.from} equals ${conversion.result} ${state.to}`);
-  Animator.resultFlip(result);
+
 
   if (saveHistory) {
     HistoryManager.add(record);
     renderHistory({ animateNewest: true });
+    const { convertButton } = getElements();
+    convertButton.textContent = 'Saved to history';
+    convertButton.disabled = true;
+    announce('Conversion saved to history.');
   }
 }
 
 function wireEvents() {
   const elements = getElements();
+
+  const fileInput = document.getElementById('history-file');
+  const fileStatus = document.getElementById('file-status');
+  document.getElementById('pick-file').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 4 * 1024 * 1024) throw new Error('Choose a file smaller than 4 MB.');
+      const { decodeHistory, mergeHistory } = await import('./modules/historyFiles.js');
+      const rows = decodeHistory(new Uint8Array(await file.arrayBuffer()), file.name.split('.').at(-1).toLowerCase());
+      const existing = HistoryManager.load();
+      const merged = mergeHistory(existing, rows);
+      const added = merged.length - existing.length;
+      if (added && !HistoryManager.persist(merged)) throw new Error('Unable to save imported conversions on this device.');
+      renderHistory();
+      fileStatus.textContent = added + ' imported · ' + (rows.length - added) + ' already saved.';
+    } catch (error) {
+      fileStatus.textContent = 'Import failed. ' + error.message;
+    } finally {
+      fileInput.value = '';
+    }
+  });
+  document.querySelectorAll('[data-file-format]').forEach(button => {
+    button.addEventListener('click', async () => {
+      try {
+        const { encodeHistory } = await import('./modules/historyFiles.js');
+        const format = button.dataset.fileFormat;
+        const records = HistoryManager.load();
+        const data = encodeHistory(records, format);
+        const mime = { csv: 'text/csv;charset=utf-8', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+        const url = URL.createObjectURL(new Blob([data], { type: mime[format] }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'exchange-desk-' + new Date().toISOString().slice(0, 10) + '.' + format;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        fileStatus.textContent = records.length ? 'Exported ' + records.length + ' saved conversions.' : 'Downloaded an empty conversion template.';
+      } catch (error) {
+        fileStatus.textContent = 'Export failed. ' + error.message;
+      }
+    });
+  });
 
   elements.amount?.addEventListener('input', () => {
     const numericValue = Number(elements.amount.value);
@@ -417,9 +463,8 @@ function wireEvents() {
     } else {
       showValidation('');
     }
-    clearDisplayedResult();
     updateSelectorAvailability();
-    updateConvertButton();
+    refreshQuote();
   });
   elements.amount?.addEventListener('blur', () => {
     if (!elements.amount.value.trim()) return;
@@ -471,9 +516,8 @@ function wireEvents() {
       state.from = button.dataset.from;
       state.to = button.dataset.to;
       renderSelectors();
-      clearDisplayedResult();
-      updateConvertButton();
-      announce(`${state.from} to ${state.to} selected. Select Convert Currency to calculate.`);
+      refreshQuote();
+      announce(`${state.from} to ${state.to} selected.`);
     });
   });
 
@@ -481,9 +525,8 @@ function wireEvents() {
     [state.from, state.to] = swapPair(state.from, state.to);
     renderSelectors();
     Animator.swapRotate(elements.swapButton.querySelector('svg'));
-    clearDisplayedResult();
     updateSelectorAvailability();
-    updateConvertButton();
+    refreshQuote();
   });
 
   elements.clearButton?.addEventListener('click', () => {
@@ -515,7 +558,8 @@ function wireEvents() {
   });
 
   elements.exportButton?.addEventListener('click', () => {
-    PdfExporter.export(state.currentConversion, HistoryManager.load());
+    const records = HistoryManager.load();
+    PdfExporter.export(records[0] ?? null, records);
   });
 
   elements.themeButton?.addEventListener('click', () => ThemeManager.toggle());
@@ -527,6 +571,7 @@ async function initializeApp() {
   root.dataset.appInitialized = 'true';
 
   ThemeManager.init();
+  initDeskTools();
   Animator.init();
   wireEvents();
   renderHistory();
@@ -535,10 +580,16 @@ async function initializeApp() {
   const { amount, rateTimestamp, rateError } = getElements();
   try {
     await ExchangeRateProvider.init();
+    const recent = HistoryManager.getAll()[0];
+    const rates = ExchangeRateProvider.getRates();
+    if (recent && rates[recent.from] && rates[recent.to]) {
+      state.from = recent.from;
+      state.to = recent.to;
+    }
     renderSelectors();
     if (amount) amount.disabled = false;
     updateSelectorAvailability();
-    updateConvertButton();
+    refreshQuote();
     if (rateTimestamp) {
       rateTimestamp.textContent = `Updated ${formatTimestamp(ExchangeRateProvider.getLastUpdated())}`;
     }
@@ -556,6 +607,7 @@ async function initializeApp() {
       rateError.hidden = false;
       rateError.textContent = error.message;
     }
+    document.getElementById('trend-caption').textContent = 'Exchange rates unavailable.';
     announce(error.message);
   }
 }

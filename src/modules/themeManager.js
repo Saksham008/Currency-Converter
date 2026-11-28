@@ -44,7 +44,7 @@ export const ThemeManager = {
     const toggleBtn = document.getElementById('theme-toggle');
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-      toggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      toggleBtn.textContent = theme === 'dark' ? '☼  Light' : '◐  Dark';
     }
   }
 };

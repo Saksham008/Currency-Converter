@@ -97,12 +97,10 @@ describe('application integration', () => {
     const convert = document.getElementById('convert-btn');
     expect(amount.disabled).toBe(false);
     expect(amount.max).toBe('999999999999');
-    expect(amount.placeholder).toMatch(/max 999,999,999,999/i);
-    expect(convert.disabled).toBe(true);
-    expect(document.querySelector('#from-currency-container .currency-name').textContent)
-      .toBe('Select currency');
-    expect(document.querySelector('#from-currency-container .currency-trigger').disabled).toBe(true);
-    expect(document.querySelector('.quick-pair').disabled).toBe(true);
+    expect(amount.value).toBe('1000');
+    expect(convert.disabled).toBe(false);
+    expect(document.getElementById('result-display').textContent).toContain('900');
+    expect(document.querySelectorAll('.history-item')).toHaveLength(0);
 
     amount.value = '10000000000000';
     amount.dispatchEvent(new Event('input', { bubbles: true }));
@@ -116,13 +114,13 @@ describe('application integration', () => {
     expect(document.querySelector('#from-currency-container .currency-code').textContent).toBe('USD');
     expect(document.querySelector('#to-currency-container .currency-code').textContent).toBe('EUR');
     expect(convert.disabled).toBe(false);
-    expect(document.getElementById('result-display').textContent).toBe('—');
+    expect(document.getElementById('result-display').textContent).toContain('9.00');
     expect(document.querySelectorAll('.history-item')).toHaveLength(0);
 
     convert.click();
 
     expect(document.getElementById('result-display').textContent).toContain('9');
-    expect(document.getElementById('sr-live').textContent).toMatch(/equals 9 EUR/i);
+    expect(document.getElementById('sr-live').textContent).toMatch(/saved to history/i);
     expect(document.querySelectorAll('.history-item')).toHaveLength(1);
     expect(document.getElementById('export-btn').classList).toContain('visible');
 
@@ -132,8 +130,23 @@ describe('application integration', () => {
     expect(document.getElementById('view-history').hidden).toBe(false);
     document.querySelector('[data-testid="history-item-restore"]').click();
     expect(amount.value).toBe('10');
-    expect(document.getElementById('result-display').textContent).toBe('—');
+    expect(document.getElementById('result-display').textContent).toContain('9.00');
     expect(document.getElementById('view-home').hidden).toBe(false);
+  });
+
+  it('deducts percentage and destination fees and rejects invalid percentages', async () => {
+    await bootstrap();
+    const fee = document.getElementById('fee-percent');
+    const fixed = document.getElementById('fee-fixed');
+    fee.value = '2';
+    fixed.value = '5';
+    fixed.dispatchEvent(new Event('input'));
+    expect(document.getElementById('net-payout').textContent).toContain('877.00');
+    fee.value = '101';
+    fee.dispatchEvent(new Event('input'));
+    expect(document.getElementById('net-payout').textContent).toBe('Check fees');
+    document.getElementById('swap-btn').click();
+    expect(fixed.value).toBe('0');
   });
 
   it('clears history and toggles the persisted theme', async () => {
@@ -224,6 +237,7 @@ describe('application integration', () => {
     controls.forEach(control => {
       const id = control.id;
       const hasLabel = Boolean(
+        (control.tagName === 'BUTTON' && control.textContent.trim()) ||
         control.getAttribute('aria-label') ||
         control.getAttribute('aria-labelledby') ||
         (id && document.querySelector(`label[for="${id}"]`))
